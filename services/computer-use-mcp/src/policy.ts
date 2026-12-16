@@ -110,6 +110,12 @@ export function evaluateActionPolicy(params: {
   context: ForegroundContext
   operationsExecuted: number
   operationUnitsConsumed: number
+  /**
+   * Whether the Desktop Host approved the action or prepares it for its approval. The Host approves each action of a
+   * chat request, and a request ends at its step limit, so the budget of the session applies only without the Host.
+   * The Host runs one session for the whole run of the app.
+   */
+  hostControlled?: boolean
 }): PolicyDecision {
   const reasons: string[] = []
   const estimatedOperationUnits = estimateOperationUnits(params.action)!
@@ -118,12 +124,12 @@ export function evaluateActionPolicy(params: {
   let requiresApproval = false
   let riskLevel: PolicyDecision['riskLevel'] = 'low'
 
-  if (params.operationsExecuted >= params.config.maxOperations) {
+  if (!params.hostControlled && params.operationsExecuted >= params.config.maxOperations) {
     reasons.push('session operation budget exhausted')
     allowed = false
   }
 
-  if ((params.operationUnitsConsumed + estimatedOperationUnits) > params.config.maxOperationUnits) {
+  if (!params.hostControlled && (params.operationUnitsConsumed + estimatedOperationUnits) > params.config.maxOperationUnits) {
     reasons.push('session operation-unit budget exhausted')
     allowed = false
   }

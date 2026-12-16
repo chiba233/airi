@@ -303,6 +303,8 @@ Core:
 - `COMPUTER_USE_DEFAULT_CAPTURE_AFTER`
 - `COMPUTER_USE_MAX_OPERATIONS`
 - `COMPUTER_USE_MAX_OPERATION_UNITS`
+  - the budget of one server session. The defaults are 80 operations and 160 operation units.
+  - a Terminal or Computer Use action that the Desktop Host approves counts, but the limit does not apply to it. The Host approves each action of a chat request, and the Host keeps one session for the whole run of the app.
 - `COMPUTER_USE_MAX_PENDING_ACTIONS`
 
 Host control:

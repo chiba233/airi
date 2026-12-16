@@ -300,6 +300,8 @@ export function createExecuteAction(runtime: ComputerUseServerRuntime): ExecuteA
     const actualForegroundContext = context === actualContext ? undefined : actualContext
 
     const budget = runtime.session.getBudgetState()
+    // Only the Host sets these: a Host approval, a Terminal origin with its nonce, or the callback of its private commit.
+    const hostControlled = options.authorizationSource === 'host' || options.terminalOrigin !== undefined || options.terminalExecution !== undefined
     const preflight = getRuntimePreflight({
       config: runtime.config,
       lastScreenshot: runtime.session.getLastScreenshot(),
@@ -313,6 +315,7 @@ export function createExecuteAction(runtime: ComputerUseServerRuntime): ExecuteA
       context,
       operationsExecuted: budget.operationsExecuted,
       operationUnitsConsumed: budget.operationUnitsConsumed,
+      hostControlled,
     })
     runtime.stateManager.updatePolicyDecision(decision)
 
@@ -332,6 +335,7 @@ export function createExecuteAction(runtime: ComputerUseServerRuntime): ExecuteA
         config: runtime.config,
         context,
         ...runtime.session.getBudgetState(),
+        hostControlled,
       })
       if (!admission.allowed)
         throw new OperationBudgetDenied(admission)

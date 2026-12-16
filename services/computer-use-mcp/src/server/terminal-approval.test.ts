@@ -331,10 +331,10 @@ describe('main-only Terminal execution protocol', () => {
   it('returns a Terminal policy denial without desktop metadata or a Shell invocation', async () => {
     const h = await fixture(true)
     h.runtime.config.maxOperations = 0
+    // The budget of the session caps only a call without the Host, so this call carries no Host origin.
     const result = await h.client.callTool({
       name: 'terminal_exec',
       arguments: { command: 'fixture-command' },
-      _meta: { [terminalOriginMetaKey]: { nonce, requestId: 'req-fixture', toolCallId: 'call-fixture' } },
     })
 
     expect(result).toMatchObject({ isError: true, structuredContent: { status: 'denied', terminalBackend: 'local-shell-runner' } })
