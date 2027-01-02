@@ -632,10 +632,30 @@ pages:
     created_by: 创建者
     market:
       source: 来自市场
+      terms:
+        label: 使用条件
+        redistribution:
+          allowed: 可以转发原文件
+          forbidden: 不能再分发
+        modification:
+          none: 不能修改
+          personal: 可以改，只能自己用
+          share: 改完可以再分享
+        commercial_use:
+          allowed: 可以商用
+          forbidden: 不能商用
+        attribution:
+          required: 需要署名
+          not_required: 不用署名
       has_update: 作者发布了新版本
       update: 更新到新版本
       update_started: 正在更新，新版本稍后会出现在你的所有设备上
       update_failed: 更新失败，请稍后再试
+      update_confirm_title: 更新到新版本？
+      update_confirm_body: 作者的新版本会替换 {name}。
+      update_confirm_notice: 你自己对这个角色做的修改也会被替换，例如换过的声音。
+      update_confirm_confirm: 更新
+      update_confirm_cancel: 取消
     creator_notes: 创建者笔记
     delete: 删除
     delete_card: 删除角色
@@ -2355,7 +2375,7 @@ pages:
               field:
                 web-search:
                   label: 联网搜索
-                  description: 允许支持的 OpenAI 模型按需搜索。使用你的 API key，可能产生搜索费用。需要 Responses API。
+                  description: 需要最新信息时，模型会自己联网搜索。搜索走你的 API key，可能产生搜索费用。需要使用 Responses API，并连接提供商自己的地址。
                 api-protocol:
                   label: API 协议
                   description: 选择此提供商和模型支持的 API。
@@ -2542,7 +2562,21 @@ pages:
         title: 浏览器内（本地）
       browser-local-audio-speech:
         title: 浏览器内（本地）
+      alibaba-bailian:
+        description: bailian.console.aliyun.com
+        title: 阿里云百炼（中国内地）
+      alibaba-bailian-intl:
+        description: modelstudio.console.alibabacloud.com
+        title: 阿里云百炼（国际站）
       alibaba-cloud-model-studio:
+        fields:
+          field:
+            region:
+              description: API 密钥所属的地域。国际版控制台创建的密钥属于新加坡。
+              label: 地域
+              options:
+                ap-southeast-1: 新加坡（国际版）
+                cn-beijing: 北京（中国内地）
         title: 阿里百炼
       amazon-bedrock:
         config:

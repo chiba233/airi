@@ -7,7 +7,7 @@ import DOMPurify from 'dompurify'
 import { useAnalytics } from '@proj-airi/stage-ui/composables'
 import { useDownload } from '@proj-airi/stage-ui/composables/download'
 import { useMarketItemUpdate } from '@proj-airi/stage-ui/composables/use-market-item-update'
-import { marketSourceOf } from '@proj-airi/stage-ui/libs/market-items'
+import { marketSourceOf, marketTermKeys } from '@proj-airi/stage-ui/libs/market-items'
 import { getAiriCardEditorModuleSettings } from '@proj-airi/stage-ui/services/airi-card-editor'
 import { exportAiriCardPackage } from '@proj-airi/stage-ui/services/airi-card-import-export'
 import { useAuthStore } from '@proj-airi/stage-ui/stores/auth'
@@ -23,6 +23,7 @@ import { toast } from 'vue-sonner'
 import CardModelPreview from './card-model-preview.vue'
 import DeleteCardDialog from './DeleteCardDialog.vue'
 import RestoreVersionDialog from './RestoreVersionDialog.vue'
+import UpdateFromMarketDialog from './update-from-market-dialog.vue'
 
 import { formatRelativeTime } from '../composables/relative-time'
 
@@ -92,9 +93,20 @@ const displayModel = computed(() => displayModelsStore.displayModels.find(model 
 const marketSource = computed(() => selectedCard.value && marketSourceOf(selectedCard.value.extensions.airi.market))
 const marketUpdates = useMarketItemUpdate()
 const hasMarketUpdate = computed(() => marketUpdates.canUpdate(marketSource.value))
+/** What the author of a character from the market lets the user do with it, or empty for a card that the user made. */
+const marketTerms = computed(() => marketSource.value?.terms ? marketTermKeys(marketSource.value.terms).map(key => t(key)).join(' · ') : '')
 const isUpdatingFromMarket = computed(() => marketUpdates.isUpdating(marketSource.value))
-/** Gets the latest version of the market item. Account sync brings it to every device, this one too. */
-const handleMarketUpdate = () => marketUpdates.update(marketSource.value)
+/**
+ * The new version replaces the whole card, the user's own changes too, so the update waits for the user to confirm.
+ * Account sync then brings it to every device, this one too.
+ */
+const showMarketUpdateConfirm = computed({
+  get: () => !!marketUpdates.pendingUpdate.value,
+  set: (open) => {
+    if (!open)
+      marketUpdates.cancelUpdate()
+  },
+})
 
 const isActivating = shallowRef(false)
 const isExportingCard = shallowRef(false)
@@ -434,6 +446,9 @@ const proseClasses = [
           <p v-if="selectedCard.description" :class="['line-clamp-2 max-w-[46ch] text-[15px] text-primary-800 dark:text-primary-300']">
             {{ selectedCard.description }}
           </p>
+          <p v-if="marketTerms" :class="['text-xs text-primary-700/80 dark:text-primary-300/80']" data-market-terms>
+            {{ t('settings.pages.card.market.terms.label') }} · {{ marketTerms }}
+          </p>
           <div :class="['mt-auto flex flex-wrap gap-2 pt-3']">
             <Button
               :icon="isActive ? 'i-solar:check-circle-bold-duotone' : 'i-solar:play-circle-broken'"
@@ -451,7 +466,7 @@ const proseClasses = [
               :label="t('settings.pages.card.market.update')"
               :disabled="isUpdatingFromMarket"
               :loading="isUpdatingFromMarket"
-              @click="handleMarketUpdate"
+              @click="marketUpdates.requestUpdate(marketSource)"
             />
             <Button
               icon="i-solar:pen-2-linear"
@@ -772,6 +787,12 @@ const proseClasses = [
       :version-date="pendingRestore ? formatHistoryDate(pendingRestore.at) : ''"
       @confirm="confirmRestoreVersion"
       @cancel="pendingRestore = null"
+    />
+
+    <UpdateFromMarketDialog
+      v-model="showMarketUpdateConfirm"
+      :card-name="selectedCard?.name"
+      @confirm="marketUpdates.confirmUpdate()"
     />
   </div>
 </template>
